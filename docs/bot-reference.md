@@ -11,9 +11,9 @@ draws a single string, centred as a unit.
 
 | Item | Value |
 | --- | --- |
-| Version | 1.0.4 |
+| Version | 1.0.5 |
 | Author | Verz |
-| Interface version (TOC) | 120100 (retail only) |
+| Interface version (TOC) | 120105, 120100 (retail only) |
 | Saved variables | MiniDampenDB |
 | Slash commands | /minidampen, /mdampen, /md (see Slash commands below) |
 | Options location | Game options -> AddOns -> MiniDampen |
