@@ -1,5 +1,7 @@
 # MiniDampen reference
 
+Version 1.0.5. Interface versions: 120105, 120100 (retail only).
+
 ## What it does
 
 Shows a team alive-count, the current dampening percentage, and (in solo shuffle) your
@@ -11,9 +13,7 @@ draws a single string, centred as a unit.
 
 | Item | Value |
 | --- | --- |
-| Version | 1.0.5 |
 | Author | Verz |
-| Interface version (TOC) | 120105, 120100 (retail only) |
 | Saved variables | MiniDampenDB |
 | Slash commands | /minidampen, /mdampen, /md (see Slash commands below) |
 | Options location | Game options -> AddOns -> MiniDampen |
