@@ -38,9 +38,12 @@ draws a single string, centred as a unit.
   than their id, since ids move between patches, and only widgets Blizzard is actually showing
   are considered. Where two widgets share a shape, the ids the pair was captured under decide;
   where they cannot, the whole reading is refused and the last accepted record stays on screen.
-- Every round but the last comes off the widgets: rounds finished is the higher of `round - 1`
-  and the wins count, so a win credited before the round number moves is never counted twice and
-  the loss count is never negative. The wins widget never takes the final round, since a match
+- Every round but the last comes off the widgets. The client draws no wins widget until the
+  first win, so a missing one reads as zero wins in any round. Rounds finished is the highest of
+  `round - 1`, the wins count, and the rounds already booked plus any win newly credited since
+  the last reading, so a win landing mid round counts another round finished, a win credited
+  before the round number moves is never counted twice, and the loss count never drops. It never
+  exceeds the round number itself. The wins widget never takes the final round, since a match
   that completes has no post-round window for it to update in, so that round is booked from the
   server's own scoreboard instead. The board is asked for once, at the first `Complete` reading,
   and read whatever arrives, either right away or once `UPDATE_BATTLEFIELD_SCORE` brings it; it is

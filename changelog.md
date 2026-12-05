@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+Fixed the solo shuffle record staying on 0W - 0L until the first win.
+
+Fixed losses dropping when a win landed part way through a round.
+
 ## 1.0.6
 
 Updated for patch 12.1.7.

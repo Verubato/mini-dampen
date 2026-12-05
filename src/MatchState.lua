@@ -295,13 +295,12 @@ local function ReadRecordWidgets()
 	local wins = PickCandidate(found.wins, OBSERVED_WINS_WIDGET_ID)
 
 	if not wins then
-		-- No round can have finished before round one, so the record is exactly 0W-0L whether
-		-- or not the client has put a wins widget up yet.
-		if round.round == 1 then
-			return { round = round.round, total = round.total, wins = 0 }
+		if #found.wins > 0 then
+			return nil
 		end
 
-		return nil
+		-- The client puts no wins widget up until the first win.
+		return { round = round.round, total = round.total, wins = 0 }
 	end
 
 	-- Bounded by the round played, not the total: a round-six reading of Wins: 6 would commit
@@ -468,6 +467,8 @@ local function ReadRecord()
 
 	local reading = ReadRecordWidgets()
 	local matchState = C_PvP.GetActiveMatchState()
+	local won = state.recordWins or 0
+	local settled = won + (state.recordLosses or 0)
 
 	if not reading then
 		-- The widgets can tear down at Complete before this ever reads them again. The last
@@ -497,15 +498,16 @@ local function ReadRecord()
 		wins = boardWins
 		fromBoard = true
 	else
-		completed = math.max(played, wins)
+		-- A win newly credited since the last reading means another round finished, even while
+		-- the round widget has not moved on from it.
+		completed = math.max(played, wins, settled + (wins - won))
+		-- No more rounds can have finished than the round widget has reached.
+		completed = math.min(completed, reading.round)
 	end
 
-	local won = state.recordWins or 0
-	local settled = won + (state.recordLosses or 0)
-
 	-- A widget or board caught part way through its own update can read behind the record
-	-- already drawn.
-	if wins < won or completed < settled then
+	-- already drawn. A stale round can pass the record checks while no win is booked.
+	if wins < won or completed < settled or (state.roundIndex and reading.round < state.roundIndex) then
 		return false
 	end
 

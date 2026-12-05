@@ -175,7 +175,7 @@ fw.describe("MiniDampen - round record value text", function()
 	end)
 
 	fw.it("draws the alive counts and no round line until a reading is accepted", function()
-		env.SetRecordWidgets(3, 6, 1, { NoWins = true })
+		env.SetRecordWidgets(3, 6, 1, { NoRound = true })
 		env.FireWidgetUpdate()
 		env.Addon.Display:Refresh()
 

@@ -437,6 +437,80 @@ fw.describe("MiniDampen - the round record from the widgets", function()
 		fw.eq(state.recordLosses, 1, "two rounds finished, one of them won")
 	end)
 
+	fw.it("reads a missing wins widget as zero wins in any round", function()
+		env.SetRecordWidgets(4, 6, 0, { NoWins = true })
+		env.FireWidgetUpdate()
+
+		fw.eq(state.roundIndex, 4, "the round still reads")
+		fw.eq(state.recordWins, 0, "no wins widget until the first win")
+		fw.eq(state.recordLosses, 3, "three rounds finished, none won")
+	end)
+
+	fw.it("keeps a win when the wins widget tears down afterwards", function()
+		env.SetRecordWidgets(3, 6, 1)
+		env.FireWidgetUpdate()
+
+		env.SetRecordWidgets(4, 6, 0, { NoWins = true })
+		env.FireWidgetUpdate()
+
+		fw.eq(state.roundIndex, 3, "the reading is refused")
+		fw.eq(state.recordWins, 1, "a missing widget is not a lost win")
+		fw.eq(state.recordLosses, 1, "and the losses stand")
+	end)
+
+	fw.it("refuses a stale round while no win is booked", function()
+		for round = 1, 5 do
+			env.SetRecordWidgets(round, 6, 0, { NoWins = true })
+			env.FireWidgetUpdate()
+		end
+
+		env.SetRecordWidgets(4, 6, 0, { NoWins = true })
+		env.FireWidgetUpdate()
+
+		fw.eq(state.roundIndex, 5, "the round does not run backwards")
+		fw.eq(state.recordLosses, 4, "and the record holds")
+	end)
+
+	fw.it("never books more rounds than the round widget has reached", function()
+		env.SetRecordWidgets(4, 6, 0, { NoWins = true })
+		env.FireWidgetUpdate()
+
+		env.SetRecordWidgets(4, 6, 2)
+		env.FireWidgetUpdate()
+
+		fw.eq(state.recordWins + state.recordLosses, 4, "no more than round four finished")
+
+		env.SetRecordWidgets(5, 6, 2)
+		env.FireWidgetUpdate()
+
+		fw.eq(state.roundIndex, 5, "the next round still reads")
+		fw.eq(state.recordLosses, 2, "four rounds finished, two won")
+	end)
+
+	fw.it("follows a 0-4 start and then a win landing mid round without losses going backwards", function()
+		for round = 1, 5 do
+			env.SetRecordWidgets(round, 6, 0, { NoWins = true })
+			env.FireWidgetUpdate()
+
+			fw.eq(state.roundIndex, round, "round " .. round .. " of six")
+			fw.eq(state.recordWins, 0, "no wins at the round " .. round .. " prep")
+			fw.eq(state.recordLosses, round - 1, "every earlier round lost at the round " .. round .. " prep")
+		end
+
+		env.SetRecordWidgets(5, 6, 1)
+		env.FireWidgetUpdate()
+
+		fw.eq(state.recordWins, 1, "the win lands")
+		fw.eq(state.recordLosses, 4, "the four losses stay four")
+
+		env.SetRecordWidgets(6, 6, 1)
+		env.FireWidgetUpdate()
+
+		fw.eq(state.roundIndex, 6, "round six")
+		fw.eq(state.recordWins, 1, "still one win")
+		fw.eq(state.recordLosses, 4, "the round five win is not counted twice")
+	end)
+
 	fw.it("reads on a match state change with no widget event of its own", function()
 		env.SetRecordWidgets(3, 6, 1)
 		env.SetState(3) -- Engaged
@@ -472,6 +546,13 @@ fw.describe("MiniDampen - the round record from the widgets", function()
 
 		fw.eq(state.roundIndex, 2, "the previous round still stands")
 		fw.eq(state.recordWins, 1, "and the record with it")
+	end)
+
+	fw.it("refuses two wins-shaped widgets with neither observed id before any win", function()
+		env.SetRecordWidgets(3, 6, 0, { WinsId = 4600, ExtraWins = 2 })
+		env.FireWidgetUpdate()
+
+		fw.is_nil(state.roundIndex, "an ambiguous wins widget is not zero wins")
 	end)
 
 	fw.it("never draws a negative loss count when the wins widget has run ahead of the round", function()
@@ -579,7 +660,7 @@ fw.describe("MiniDampen - the round record from the widgets", function()
 		env.SetRecordWidgets(3, 6, 1, { Timer = true })
 		env.FireWidgetUpdate()
 
-		fw.is_nil(state.roundIndex, "a clock is not a wins count, and round three has no other candidate")
+		fw.eq(state.recordWins, 0, "a clock is not a wins count, so the missing wins widget reads as zero")
 	end)
 
 	fw.it("refuses wins that outrun the round itself, not just the total", function()
