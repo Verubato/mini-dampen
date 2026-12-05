@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.7
 
 Fixed the solo shuffle record staying on 0W - 0L until the first win.
 

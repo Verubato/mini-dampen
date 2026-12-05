@@ -1,6 +1,6 @@
 # MiniDampen reference
 
-Version 1.0.6. Interface versions: 120107, 120105, 120100 (retail only).
+Version 1.0.7. Interface versions: 120107, 120105, 120100 (retail only).
 
 ## What it does
 
