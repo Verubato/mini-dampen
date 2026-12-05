@@ -112,6 +112,28 @@ local function CheckPanelButtonsAndReset(context)
 	fw.eq(hideRelativeTo, enabledChk.Text, "anchored off the Enabled label")
 	fw.eq(hideRelativePoint, "RIGHT", "onto that label's right edge, not a column across")
 
+	local numbersChk = FindCheckbox(context, "Numbers only")
+	local dampeningChk = FindCheckbox(context, "Dampening only")
+
+	fw.not_nil(numbersChk, "the Numbers only toggle exists")
+	fw.not_nil(dampeningChk, "the Dampening only toggle exists")
+
+	numbersChk:Click()
+	dampeningChk:Click()
+
+	fw.truthy(_G.MiniDampenDB.NumbersOnly, "Numbers only writes its setting")
+	fw.truthy(_G.MiniDampenDB.DampeningOnly, "Dampening only writes its setting")
+	fw.truthy(numbersChk:GetChecked(), "Numbers only reads its setting back")
+	fw.truthy(dampeningChk:GetChecked(), "Dampening only reads its setting back")
+
+	numbersChk:Click()
+	dampeningChk:Click()
+
+	fw.falsy(_G.MiniDampenDB.NumbersOnly, "Numbers only clears its setting")
+	fw.falsy(_G.MiniDampenDB.DampeningOnly, "Dampening only clears its setting")
+	fw.falsy(numbersChk:GetChecked(), "Numbers only reads the cleared setting back")
+	fw.falsy(dampeningChk:GetChecked(), "Dampening only reads the cleared setting back")
+
 	fw.falsy(context.Addon.Display:IsTestMode(), "test mode starts off")
 
 	test:Click()

@@ -13,10 +13,11 @@ local MAX_ROUNDS = 6
 -- as the live value's character count changes tick to tick.
 local WIDEST_COUNTS_VALUE = "3? vs 3?"
 local WIDEST_ROUNDS_VALUE = "6W - 6L"
-local WIDEST_ROUND_LINE = "Round 6/6"
+local ROUND_LABEL = "Round"
+local WIDEST_ROUND_FRACTION = "6/6"
 local DAMPENING_LABEL = "Dampening"
--- Reserves room for the label, a three digit percent, and a forced value's brackets.
-local WIDEST_DAMPENING_LINE = DAMPENING_LABEL .. " [300%]"
+-- Reserves room for a three digit percent and a forced value's brackets.
+local WIDEST_DAMPENING_PERCENT = "[300%]"
 -- Sample content drawn everywhere while testing, so the display can be positioned without a
 -- real match.
 local SAMPLE_STATE = {
@@ -163,7 +164,30 @@ end
 local function RoundLineText(effState)
 	local fraction = (effState.roundIndex or 0) .. "/" .. (effState.roundTotal or MAX_ROUNDS)
 
-	return "Round " .. ColorText(fraction, Colors.ROUND_NUMBER)
+	local number = ColorText(fraction, Colors.ROUND_NUMBER)
+
+	if db.NumbersOnly then
+		return number
+	end
+
+	return ROUND_LABEL .. " " .. number
+end
+
+---The widest each line can get in the active mode.
+local function WidestRoundLine()
+	if db.NumbersOnly then
+		return WIDEST_ROUND_FRACTION
+	end
+
+	return ROUND_LABEL .. " " .. WIDEST_ROUND_FRACTION
+end
+
+local function WidestDampeningLine()
+	if db.NumbersOnly then
+		return WIDEST_DAMPENING_PERCENT
+	end
+
+	return DAMPENING_LABEL .. " " .. WIDEST_DAMPENING_PERCENT
 end
 
 ---A forced value never wins once a real match is in scope, so a preview left running from
@@ -178,6 +202,10 @@ local function DampeningValueText(value)
 		-- Brackets sit outside the coloured span deliberately, in the default text colour, so
 		-- a forced reading can never be mistaken for the plain percent a live one draws.
 		percent = "[" .. percent .. "]"
+	end
+
+	if db.NumbersOnly then
+		return percent
 	end
 
 	return DAMPENING_LABEL .. " " .. percent
@@ -211,13 +239,13 @@ end
 local function RenderRoundBlock(effState)
 	roundBlock.Value:SetText(RoundLineText(effState))
 
-	return LayoutRow(roundBlock, roundBlock.Value, MeasureWidth(roundBlock, WIDEST_ROUND_LINE))
+	return LayoutRow(roundBlock, roundBlock.Value, MeasureWidth(roundBlock, WidestRoundLine()))
 end
 
 local function RenderDampeningBlock(value)
 	dampeningBlock.Value:SetText(DampeningValueText(value))
 
-	return LayoutRow(dampeningBlock, dampeningBlock.Value, MeasureWidth(dampeningBlock, WIDEST_DAMPENING_LINE))
+	return LayoutRow(dampeningBlock, dampeningBlock.Value, MeasureWidth(dampeningBlock, WidestDampeningLine()))
 end
 
 local function AddRow(block, width)
@@ -377,9 +405,9 @@ function M:Refresh()
 
 	local effState = testMode and SampleState() or state
 	local dampeningValue = testMode and PREVIEW_DAMPENING or effState.dampening
-	-- The preview draws every row regardless, so the display is positioned at the full size it
-	-- can reach.
-	local showCounts = testMode or state.inScope
+	-- The preview draws every row the options leave on, so the display is positioned at the size
+	-- it will actually draw.
+	local showCounts = (testMode or state.inScope) and not db.DampeningOnly
 	-- A forced value only wins while no real arena is in scope, since it is an explicit
 	-- diagnostic the user just asked for, not a reading that should outlive a real match starting.
 	local forcedActive = forcedDampening ~= nil and not state.inScope

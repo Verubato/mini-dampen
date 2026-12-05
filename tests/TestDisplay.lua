@@ -802,3 +802,106 @@ fw.describe("MiniDampen - refresh before init", function()
 		fw.truthy(env.Addon.Display.Container == nil, "and it built nothing on the way through")
 	end)
 end)
+
+fw.describe("MiniDampen - numbers only", function()
+	local env
+
+	fw.before_each(function()
+		env = Arena.Build()
+		env.SoloShuffle = true
+		env.Enter()
+		env.SetRecordWidgets(4, 6, 1)
+		env.FireWidgetUpdate()
+		env.SetDampening(50)
+		env.Tick(0.5)
+	end)
+
+	local function CharWidth(block, text)
+		local _, size = block.Value:GetFont()
+
+		return #text * size * 0.5
+	end
+
+	fw.it("draws the words by default", function()
+		fw.eq(StripColor(env.Addon.Display.RoundBlock.Value:GetText()), "Round 4/6", "the round label")
+		fw.eq(StripColor(env.Addon.Display.DampeningBlock.Value:GetText()), "Dampening 50%", "the dampening label")
+	end)
+
+	fw.it("drops the words from the round line and dampening", function()
+		_G.MiniDampenDB.NumbersOnly = true
+		env.Addon:Refresh()
+
+		local round = env.Addon.Display.RoundBlock.Value:GetText()
+
+		fw.eq(StripColor(round), "4/6", "just the fraction")
+		fw.truthy(round:find(ColorCode(env.Addon.Colors.ROUND_NUMBER) .. "4/6", 1, true), "still coloured")
+		fw.eq(StripColor(env.Addon.Display.DampeningBlock.Value:GetText()), "50%", "just the percent")
+	end)
+
+	fw.it("keeps the brackets on a forced value", function()
+		_G.MiniDampenDB.NumbersOnly = true
+		env.Leave()
+		env.Addon.Display:SetForcedDampening(42)
+
+		fw.eq(StripColor(env.Addon.Display.DampeningBlock.Value:GetText()), "[42%]", "the bracket marker survives")
+
+		env.Addon.Display:SetForcedDampening(nil)
+	end)
+
+	fw.it("sizes each row to the widest numbers-only line, whatever the live value", function()
+		_G.MiniDampenDB.NumbersOnly = true
+		env.Addon:Refresh()
+
+		local round = env.Addon.Display.RoundBlock
+		local dampening = env.Addon.Display.DampeningBlock
+
+		fw.eq(round.Frame:GetWidth(), CharWidth(round, "6/6"), "the round row reserves the fraction alone")
+		fw.eq(dampening.Frame:GetWidth(), CharWidth(dampening, "[300%]"), "the dampening row reserves the bracketed percent alone")
+
+		env.SetDampening(5)
+		env.Tick(0.5)
+
+		fw.eq(dampening.Frame:GetWidth(), CharWidth(dampening, "[300%]"), "a shorter live value does not move it")
+	end)
+end)
+
+fw.describe("MiniDampen - dampening only", function()
+	local env
+
+	fw.before_each(function()
+		env = Arena.Build()
+		_G.MiniDampenDB.DampeningOnly = true
+	end)
+
+	fw.it("shows only the dampening row in a live shuffle", function()
+		env.SoloShuffle = true
+		env.Enter()
+		env.SetRecordWidgets(4, 6, 1)
+		env.FireWidgetUpdate()
+		env.SetDampening(50)
+		env.Tick(0.5)
+
+		fw.falsy(env.Addon.Display.CountsBlock.Frame:IsShown(), "no record row")
+		fw.falsy(env.Addon.Display.RoundBlock.Frame:IsShown(), "no round row")
+		fw.truthy(env.Addon.Display.DampeningBlock.Frame:IsShown(), "dampening stays")
+		fw.eq(env.Addon.Display.Container.Frame:GetHeight(), 20, "the container is one row tall")
+	end)
+
+	fw.it("shows only the dampening row in test mode", function()
+		env.Addon.Display:SetTestMode(true)
+
+		fw.falsy(env.Addon.Display.CountsBlock.Frame:IsShown(), "no counts row in the preview")
+		fw.falsy(env.Addon.Display.RoundBlock.Frame:IsShown(), "no round row in the preview")
+		fw.truthy(env.Addon.Display.DampeningBlock.Frame:IsShown(), "the dampening row previews")
+		fw.eq(env.Addon.Display.Container.Frame:GetHeight(), 20, "so positioning reflects one row")
+	end)
+
+	fw.it("draws every row again once switched off", function()
+		env.Addon.Display:SetTestMode(true)
+		_G.MiniDampenDB.DampeningOnly = false
+		env.Addon.Display:Refresh()
+
+		fw.truthy(env.Addon.Display.CountsBlock.Frame:IsShown(), "counts row back")
+		fw.truthy(env.Addon.Display.RoundBlock.Frame:IsShown(), "round row back")
+	end)
+end)

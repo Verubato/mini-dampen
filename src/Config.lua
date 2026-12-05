@@ -7,6 +7,8 @@ local db
 local dbDefaults = {
 	Enabled = true,
 	HideBlizzardWidgets = true,
+	NumbersOnly = false,
+	DampeningOnly = false,
 	FontSize = 16,
 	-- false means the game's own default face; a shared media font name string otherwise.
 	FontFace = false,
@@ -97,12 +99,42 @@ function M:Init()
 	-- label rather than starting the next column across.
 	hideWidgetsChk:SetPoint("LEFT", enabledChk.Text, "RIGHT", horizontalSpacing, 0)
 
+	local numbersOnlyChk = mini:Checkbox({
+		Parent = panel,
+		LabelText = "Numbers only",
+		Tooltip = "Drop the words, so the round line reads 4/6 and dampening reads 50%.",
+		GetValue = function()
+			return db.NumbersOnly
+		end,
+		SetValue = function(value)
+			db.NumbersOnly = value
+			addon:Refresh()
+		end,
+	})
+
+	numbersOnlyChk:SetPoint("TOPLEFT", enabledChk, "BOTTOMLEFT", 0, -verticalSpacing)
+
+	local dampeningOnlyChk = mini:Checkbox({
+		Parent = panel,
+		LabelText = "Dampening only",
+		Tooltip = "Hide the alive count, the round record, and the round line, leaving just dampening.",
+		GetValue = function()
+			return db.DampeningOnly
+		end,
+		SetValue = function(value)
+			db.DampeningOnly = value
+			addon:Refresh()
+		end,
+	})
+
+	dampeningOnlyChk:SetPoint("LEFT", numbersOnlyChk.Text, "RIGHT", horizontalSpacing, 0)
+
 	local appearanceDivider = mini:Divider({
 		Parent = panel,
 		Text = "Appearance",
 	})
 
-	appearanceDivider:SetPoint("TOP", enabledChk, "BOTTOM", 0, -verticalSpacing)
+	appearanceDivider:SetPoint("TOP", numbersOnlyChk, "BOTTOM", 0, -verticalSpacing)
 	appearanceDivider:SetPoint("LEFT", panel, "LEFT")
 	appearanceDivider:SetPoint("RIGHT", panel, "RIGHT", -horizontalSpacing, 0)
 

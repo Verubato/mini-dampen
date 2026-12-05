@@ -115,6 +115,8 @@ dampening percentage, and your solo shuffle round record in arena."
 | Font size | slider | 16 | 10-24, applies to every row. |
 | Font | dropdown | Game Default | The face every row draws in. Lists the client's own faces plus anything another addon has registered with LibSharedMedia-3.0. |
 | Outline | dropdown | Outline | None, Outline, or Thick outline. |
+| Numbers only | checkbox | off | Drops the words, so the round line reads `4/6` and dampening reads `50%`. |
+| Dampening only | checkbox | off | Hides the alive count, the round record, and the round line, leaving the dampening row. Test mode previews the same. |
 
 The panel header also carries two buttons: Test toggles test mode (sample data, draggable),
 and Reset to Defaults restores every setting above and the display's position, after a
